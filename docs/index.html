@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101820" />
+    <meta
+      name="description"
+      content="A minimal ESP32-C3 console for isolated lab network assessment."
+    />
+    <title>ESP32 Lab Console</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <span class="chip" aria-hidden="true">C3</span>
+          <div>
+            <p class="eyebrow">ESP32 / ISOLATED LAB</p>
+            <h1>Lab Console</h1>
+          </div>
+        </div>
+        <span id="connection-state" class="badge">Disconnected</span>
+      </header>
+      <section class="panel connection" aria-labelledby="connection-title">
+        <div class="section-heading">
+          <h2 id="connection-title">Device connection</h2>
+          <span class="small" id="cache-state">Preparing offline copy…</span>
+        </div>
+        <p class="muted">
+          Connect your phone to the board’s Wi-Fi, then connect the console.
+          Read the hotspot password and device token over USB using
+          <code>INFO</code>.
+        </p>
+        <form id="connect-form" class="connection-form">
+          <label
+            >Device address<input
+              id="address"
+              type="url"
+              value="http://192.168.4.1"
+              required
+              spellcheck="false"
+              autocapitalize="none"
+          /></label>
+          <label
+            >Device token<input
+              id="token"
+              type="password"
+              required
+              maxlength="96"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Token from USB"
+          /></label>
+          <button id="connect" class="primary" type="submit">Connect</button
+          ><button id="disconnect" type="button" hidden>Disconnect</button>
+        </form>
+        <p id="notice" class="notice" role="status" aria-live="polite">
+          Ready to connect. No device requests run automatically.
+        </p>
+      </section>
+      <section class="stats" aria-label="Device overview">
+        <div>
+          <p class="eyebrow">DEVICE</p>
+          <strong id="device-name">—</strong
+          ><span id="device-meta">ESP32-C3 · 2.4 GHz</span>
+        </div>
+        <div>
+          <p class="eyebrow">MANAGEMENT IP</p>
+          <strong id="ap-ip">192.168.4.1</strong
+          ><span id="client-count">No connection</span>
+        </div>
+        <div>
+          <p class="eyebrow">LAB NETWORK</p>
+          <strong id="station-ip">Not joined</strong
+          ><span id="station-name">Hotspot only</span>
+        </div>
+        <div>
+          <p class="eyebrow">FREE MEMORY</p>
+          <strong id="heap">—</strong
+          ><span id="uptime">Uptime unavailable</span>
+        </div>
+      </section>
+      <div class="tools-heading">
+        <div>
+          <p class="eyebrow">ASSESSMENT</p>
+          <h2>Discover. Inspect. Record.</h2>
+        </div>
+        <button id="refresh" class="device-action" disabled>
+          Refresh status
+        </button>
+      </div>
+      <section class="panel" aria-labelledby="wifi-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="wifi-title">Wi-Fi discovery</h2>
+            <p class="muted">
+              Passive 2.4 GHz discovery. Channel, signal, and advertised
+              security.
+            </p>
+          </div>
+          <button id="scan-wifi" class="device-action" disabled>
+            Discover Wi-Fi
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Network / BSSID</th>
+                <th>Channel</th>
+                <th>Signal</th>
+                <th>Security</th>
+              </tr>
+            </thead>
+            <tbody id="wifi-body">
+              <tr>
+                <td colspan="4" class="empty">No discovery results yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small result-meta" id="wifi-meta">
+          Channel switching during discovery may briefly slow the management
+          link.
+        </p>
+      </section>
+      <section class="panel" aria-labelledby="ble-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="ble-title">Bluetooth LE discovery</h2>
+            <p class="muted">
+              Three-second passive advertisement scan. Device addresses may
+              rotate.
+            </p>
+          </div>
+          <button id="scan-ble" class="device-action" disabled>
+            Discover BLE
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Device / address</th>
+                <th>Signal</th>
+                <th>Advertised service</th>
+              </tr>
+            </thead>
+            <tbody id="ble-body">
+              <tr>
+                <td colspan="3" class="empty">No discovery results yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small result-meta" id="ble-meta">
+          No connections or pairing are initiated.
+        </p>
+      </section>
+      <section class="panel" aria-labelledby="host-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="host-title">Host service check</h2>
+            <p class="muted">
+              TCP connection checks for one selected device on the same subnet.
+              Up to 16 ports.
+            </p>
+          </div>
+        </div>
+        <form id="host-form" class="host-form">
+          <label
+            >Lab host IPv4<input
+              id="host"
+              placeholder="192.168.1.20"
+              inputmode="decimal"
+              required /></label
+          ><label
+            >TCP ports<input
+              id="ports"
+              value="22,80,443,8080"
+              required
+              spellcheck="false" /></label
+          ><button class="device-action" disabled>Check host</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Host</th>
+                <th>Port</th>
+                <th>Result</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="ports-body">
+              <tr>
+                <td colspan="4" class="empty">No host checks yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small result-meta">
+          “No connection” can mean closed, filtered, unreachable, or timeout. An
+          open port alone is not a vulnerability.
+        </p>
+      </section>
+      <details class="panel">
+        <summary>Join a lab Wi-Fi network</summary>
+        <p class="muted">
+          Optional: join your isolated lab router to check its devices. The
+          management hotspot stays available, but its channel may change.
+          Network credentials are held in RAM until disconnect or restart.
+        </p>
+        <form id="join-form" class="connection-form">
+          <label
+            >Lab SSID<input
+              id="ssid"
+              required
+              maxlength="32"
+              autocomplete="off" /></label
+          ><label
+            >Lab Wi-Fi password<input
+              id="wifi-password"
+              type="password"
+              maxlength="63"
+              autocomplete="off" /></label
+          ><button class="device-action" disabled>Join network</button
+          ><button type="button" id="leave" class="device-action" disabled>
+            Leave network
+          </button>
+        </form>
+        <p class="small">
+          After joining, use Refresh status to check the assigned lab IP. Use a
+          lab subnet other than 192.168.4.0/24.
+        </p>
+      </details>
+      <section class="panel report">
+        <div>
+          <h2>Session report</h2>
+          <p class="muted">
+            Export observations and device details as JSON. Results are kept in
+            this tab’s memory.
+          </p>
+          <label
+            >Session notes<textarea
+              id="notes"
+              rows="2"
+              maxlength="4000"
+              placeholder="Lab name, scope, and observations"
+            ></textarea>
+          </label>
+        </div>
+        <button id="export" disabled>Download report</button>
+      </section>
+      <footer>
+        <span>Lab Console <span class="mono">v0.1.0</span></span
+        ><span>Direct device connection · No cloud relay</span>
+      </footer>
+    </main>
+  </body>
+</html>
