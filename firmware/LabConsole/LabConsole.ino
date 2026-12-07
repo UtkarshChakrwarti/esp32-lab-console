@@ -211,7 +211,7 @@ void setup() {
     if(ssid.isEmpty()||ssid.length()>32||pass.length()>63){sendJson(400,"{\"error\":\"Invalid Wi-Fi settings\"}");return;}
     WiFi.begin(ssid.c_str(),pass.c_str());sendJson(202,"{\"joining\":true}");
   });
-  server.on("/api/network/leave",HTTP_POST,[]{if(authorized()){if(job){sendJson(409,"{\"error\":\"Wait for the running check\"}");return;}WiFi.disconnect();sendJson(200,"{\"disconnected\":true}");}});
+  server.on("/api/network/leave",HTTP_POST,[]{if(authorized()){if(job){sendJson(409,"{\"error\":\"Wait for the running check\"}");return;}WiFi.disconnect(false,true);sendJson(200,"{\"disconnected\":true}");}});
   server.on("/",HTTP_GET,[]{server.send(200,"text/plain","ESP32 Lab Console API. Dashboard: https://utkarshchakrwarti.github.io/esp32-lab-console/ . USB command INFO shows connection details.");});
   server.onNotFound([]{
     if(server.method()==HTTP_OPTIONS){if(originAllowed(server.header("Origin")))sendJson(204,"");else sendJson(403,"{\"error\":\"Origin not allowed\"}");}
