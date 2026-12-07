@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeAddress, parsePorts, DeviceAPI } from "../docs/api.js";
+test("local USB QA bridge uses loopback address space", async () => {
+  let space;
+  const api = new DeviceAPI("http://127.0.0.1:8766", "test", async (_url, options) => {
+    space = options.targetAddressSpace;
+    return { ok: true, json: async () => ({}) };
+  });
+  await api.request("status");
+  assert.equal(space, "loopback");
+});
 test("local addresses accepted; remote and credential-bearing addresses rejected", () => {
   assert.equal(normalizeAddress("http://192.168.4.1/"), "http://192.168.4.1");
   assert.equal(normalizeAddress("http://172.20.0.1"), "http://172.20.0.1");

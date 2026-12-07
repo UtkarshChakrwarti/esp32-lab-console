@@ -45,7 +45,7 @@ export function parsePorts(value) {
   return parts.map(Number);
 }
 export class DeviceAPI {
-  constructor(address, token, fetcher = fetch) {
+  constructor(address, token, fetcher = (...args) => fetch(...args)) {
     this.address = normalizeAddress(address);
     this.token = token.trim();
     this.fetcher = fetcher;
@@ -61,7 +61,11 @@ export class DeviceAPI {
         cache: "no-store",
         credentials: "omit",
         signal: controller.signal,
-        targetAddressSpace: "local",
+        targetAddressSpace:
+          new URL(this.address).hostname === "localhost" ||
+          new URL(this.address).hostname.startsWith("127.")
+            ? "loopback"
+            : "local",
       };
       if (values !== undefined) {
         options.headers["Content-Type"] = "application/x-www-form-urlencoded";
@@ -78,6 +82,7 @@ export class DeviceAPI {
         );
       return data;
     } catch (error) {
+      console.debug("Device connection:", error.name, error.message);
       if (error.name === "AbortError")
         throw new Error(
           "Device timed out. Reconnect to its Wi-Fi and try again.",

@@ -53,13 +53,13 @@ Current Android Chrome is the intended browser target. Local-network permission 
 
 ## Publish GitHub Pages
 
-Repository: `UtkarshChakrwarti/esp32-lab-console` (private).
+Repository: `UtkarshChakrwarti/esp32-lab-console` (public source, as requested).
 
 In repository **Settings → Pages**, choose **Deploy from a branch → main → /docs** and save. Expected URL:
 
 `https://utkarshchakrwarti.github.io/esp32-lab-console/`
 
-Publishing Pages from a private repository requires an eligible paid GitHub plan. A private source repository does **not** make the Pages website private; access-controlled Pages requires additional GitHub support. The site contains only static interface code and the management address, never the device token or lab reports. The token remains necessary to use the device API.
+The repository and Pages interface are public. Device credentials, lab passwords, reports, and flash backups are excluded from Git. The device token remains necessary to use the API, and the browser must be able to reach the board locally.
 
 ## Local development and checks
 

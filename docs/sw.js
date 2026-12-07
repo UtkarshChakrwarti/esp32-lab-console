@@ -1,4 +1,4 @@
-const CACHE = "esp32-lab-console-v1";
+const CACHE = "esp32-lab-console-v4";
 const FILES = [
   "./",
   "./index.html",
